@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-key="nav_settings">Parametres - IntelliBuild</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.45)),
+        url("https://images.pexels.com/photos/4040649/pexels-photo-4040649.jpeg") no-repeat center center fixed;
+      background-size: cover;
+      color: #0f172a;
+    }
+
+    .wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .panel {
+      width: min(760px, 100%);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      color: #ffffff;
+      background: #1f9d55;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .label {
+      margin: 0 0 8px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .lang {
+      width: 100%;
+      max-width: 220px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-weight: 700;
+      background: #f8fafc;
+    }
+
+    .note {
+      margin-top: 10px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .danger {
+      margin-top: 10px;
+      border: none;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div class="head">
+        <h1 class="title" data-key="nav_settings">Parametres</h1>
+        <a class="back-btn" href="user.html">Retour</a>
+      </div>
+
+      <div class="card">
+        <p class="label" data-key="lang_title">Langue</p>
+        <select id="langSelect" class="lang" aria-label="Choisir la langue">
+          <option value="fr">FR</option>
+          <option value="en">EN</option>
+          <option value="ar">AR</option>
+        </select>
+        <p class="note" id="langNote">Langue active: FR</p>
+      </div>
+
+      <div class="card">
+        <p class="label" data-key="account_title">Mon Compte</p>
+        <button class="danger" id="logoutBtn" data-key="logout">Deconnexion</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="translations.js"></script>
+  <script>
+    if (!localStorage.getItem("userToken")) {
+      window.location.href = "login.html";
+    }
+
+    const langSelect = document.getElementById("langSelect");
+    const langNote = document.getElementById("langNote");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function tr(key, fallback) {
+      const locale = (localStorage.getItem("lang") || "fr").toLowerCase();
+      if (typeof translations !== "undefined" && translations[locale] && translations[locale][key] !== undefined) {
+        return translations[locale][key];
+      }
+      return fallback;
+    }
+
+    function applyLanguage(lang) {
+      const locale = (lang || "fr").toLowerCase();
+      localStorage.setItem("lang", locale);
+      langSelect.value = locale;
+      document.documentElement.lang = locale;
+      if (typeof setLang === "function") {
+        setLang(locale);
+      }
+      langNote.textContent = `${tr("lang_active", "Langue active")} : ${locale.toUpperCase()}`;
+    }
+
+    langSelect.addEventListener("change", function () {
+      applyLanguage(langSelect.value);
+    });
+
+    logoutBtn.addEventListener("click", function () {
+      localStorage.removeItem("userToken");
+      localStorage.removeItem("userRole");
+      window.location.href = "login.html";
+    });
+
+    const initialLang = (localStorage.getItem("lang") || "fr").toLowerCase();
+    applyLanguage(initialLang);
+  </script>
+</body>
+</html>
